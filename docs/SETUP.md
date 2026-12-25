@@ -82,9 +82,11 @@ What the analysis said of a song is in the songs folder, under the song's name, 
 ## Where things are, and how to remove them
 
 - **Your music files** stay where they are, untouched.
-- **The songs folder** holds what was made of them: for each song the decoded sound, its parts and what was read. The
-  library itself, with your playlists and scores, is in its `library` folder. A song removed in the player keeps its
-  folder here, about 0.2 GB: delete it by hand if you want the room.
+- **The songs folder** holds what was made of them: for each song the decoded sound and what was read, about 50 MB. (While
+  a song is read, its separated parts, voice, drums, bass and the rest, are there too: about 200 MB. They go when it is
+  done. To keep them, for listening or for work on the analysis, add `"keep_stems": true,` to
+  `analysis/tracks.local.json`.) The library itself, with your playlists and scores, is in its `library` folder. A song
+  removed in the player keeps its folder here: delete it by hand if you want the room.
 - **To remove Refract**, delete its folder, the songs folder, and the models in `%USERPROFILE%\.cache\huggingface` and
   `%USERPROFILE%\.cache\torch`. (Other programs may keep models there too.) uv keeps a copy of the packages, up to 5 GB:
   `uv cache clean` and `uv python uninstall 3.11` in a terminal remove it. The programs setup installed are in Windows'

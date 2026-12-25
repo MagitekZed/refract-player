@@ -191,6 +191,16 @@ model identity, stage code version, inputs) tuple: swapping a later model re-run
 whatever reads its output, never the separation; `--dry-run` shows the plan. Pilot-era entries are
 adopted in place (`refract cache adopt`, also automatic).
 
+**A song's stems go once its map is written** (2026-12-24; the owner: *"once we've imported a song, should we clean it
+up"*, and *"yes, build the cleanup"*). They are four files as large as the mix, four fifths of an entry (about 180 MB of
+220 for four minutes), and only the stages read them. So `refract analyze` and the player's import take them away when
+every stage has run and the map is there (`cache.tidy`); a run that failed or was paused keeps them, and so do the eval
+tracks (`refract run`). `"keep_stems": true` in `tracks.local.json`, or `--keep-stems`, leaves them. The records stand
+without them: a song added again is assembled from its records and nothing runs. A stage made again that reads them
+(`--force harmony`, a stage's code or model changed) has them made again first: the plan says so (`its files were
+cleared, and are read again`), the separation keeps the stamp it had, so that nothing else is made again for it, and they
+go once more at the end. `refract cache tidy <slug|all>` does the same for songs analysed before this.
+
 ## The worker
 
 `refract worker` reads one JSON request per line on stdin and answers with JSON lines on stdout.

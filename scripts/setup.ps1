@@ -143,7 +143,7 @@ if (Test-Path -LiteralPath $settings) {
 }
 else {
   $usual = Join-Path $env:USERPROFILE 'RefractSongs'
-  Write-Host '  Each song you add takes about 0.2 GB there. (Your own music files stay where they are.)'
+  Write-Host '  Each song you add takes about 50 MB there. (Your own music files stay where they are.)'
   $where = $Songs
   if (-not $where -and -not $Yes -and -not $DryRun) { $where = Read-Host "  Folder [$usual]" }
   if (-not $where) { $where = $usual }

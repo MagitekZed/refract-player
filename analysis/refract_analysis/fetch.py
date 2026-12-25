@@ -264,7 +264,7 @@ def cmd_check(as_json: bool = False) -> int:
         bad.append("songs folder")
         said.append(("NO", f"the songs folder, {f['work_dir']}, is on a drive that is not there (analysis/tracks.local.json names it)"))
     else:
-        said.append(("ok" if f["free_gb"] > 5 else "!", f"songs are kept in {f['work_dir']} ({f['free_gb']:.0f} GB free; a song takes about 0.2 GB)"))
+        said.append(("ok" if f["free_gb"] > 5 else "!", f"songs are kept in {f['work_dir']} ({f['free_gb']:.0f} GB free; a song takes about 50 MB, and four times that while it is read)"))
     if f["notes_model"] not in ("here", "ok"):
         bad.append("notes model")
         said.append(("NO", gated_help(f["notes_repo"]) if f["notes_model"] != "offline" else "the notes model is not here, and Hugging Face does not answer"))

@@ -103,8 +103,9 @@ def _config_path() -> Path | None:
 def load_config() -> dict:
     """{"tracks": {slug: {title, audio}}, "work_dir": path}, and optionally "models_dir" (see
     `models_root`) and "venv" (the folder of the Python environment, for the player: it starts the
-    analysis with UV_PROJECT_ENVIRONMENT set to it) and "profile" (the one a song is analysed with where
-    none is asked for: "dev" for a computer with 16 GB of memory). Without a config file, or a work_dir in
+    analysis with UV_PROJECT_ENVIRONMENT set to it), "profile" (the one a song is analysed with where
+    none is asked for: "dev" for a computer with 16 GB of memory) and "keep_stems" (true: a song's parts
+    stay on the disk once its map is written; cache.tidy). Without a config file, or a work_dir in
     it, the work root is REFRACT_WORK_DIR, else DEFAULT_WORK_DIR."""
     p = _config_path()
     if p is not None:

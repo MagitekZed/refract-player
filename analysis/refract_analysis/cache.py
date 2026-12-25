@@ -18,6 +18,12 @@ Separation stages depend only on the decoded mix, so swapping a later model (a n
 new beat tracker) never repeats the five-minute part; a stage whose inputs were re-made (new stems)
 is re-run. Records written by the pilot carry no code version or input stamps and are accepted
 as they are.
+
+The stems are four fifths of an entry (four files as large as the mix) and only the analysis reads them, so
+they go once a song's map is written (`tidy`; "keep_stems": true in the local configuration keeps them). The
+records stand without them. A later run that has to make one of the stages that read them again makes them
+again first (`parts_wanted`), and their record keeps its stamp, so the stages it does not have to make stay
+good: two separations of a song are not the same to the bit, and are the same to the ear.
 """
 from __future__ import annotations
 
@@ -30,6 +36,7 @@ from .reads import read_json, sha256_file
 from .config import MARKER, TrackContext, models_root, write_json_atomic
 
 SEPARATION_STAGES = ("separate4", "separate6", "separate_vocals", "drumsep")
+STEM_GROUPS = {"separate4": "htdemucs_ft", "separate6": "htdemucs_6s", "separate_vocals": "bsroformer", "drumsep": "drumsep"}
 
 
 # ---------------------------------------------------------------- entries
@@ -212,10 +219,66 @@ def forget(ctx: TrackContext, stages: list[str], stems: bool = False) -> list[st
         for side in ctx.stages_dir.glob(f"{stage}_*.npy"):
             side.unlink()
         if stems and stage in SEPARATION_STAGES:
-            group = {"separate4": "htdemucs_ft", "separate6": "htdemucs_6s", "separate_vocals": "bsroformer",
-                     "drumsep": "drumsep"}[stage]
-            shutil.rmtree(ctx.stems_dir / group, ignore_errors=True)
+            shutil.rmtree(ctx.stems_dir / STEM_GROUPS[stage], ignore_errors=True)
     return gone
+
+
+def stems_gone(ctx: TrackContext, stage: str) -> bool:
+    """Whether a separation that ran has not all of its files any more."""
+    rec = stage_record(ctx, stage) if stage in SEPARATION_STAGES else None
+    if not rec or rec.get("status") != "ok":
+        return False
+    names = ((rec.get("data") or {}).get("stems") or {}).keys()
+    return any(not ctx.stem(STEM_GROUPS[stage], n).exists() for n in names)
+
+
+def parts_wanted(ctx: TrackContext, to_run: list[str]) -> list[str]:
+    """The separations whose files are gone and are read by a stage about to run (a stage does not always say that
+    they are not there: the loudness would leave out their curves, the harmony listen to the mix)."""
+    from .stages import DEPENDS, STAGE_ORDER
+    wanted: set[str] = set()
+    todo = list(to_run)
+    while todo:
+        for dep in DEPENDS.get(todo.pop(), ()):
+            if dep not in wanted and dep not in to_run and stems_gone(ctx, dep):
+                wanted.add(dep)
+                todo.append(dep)
+    return sorted(wanted, key=STAGE_ORDER.index)
+
+
+def keep_stamp(ctx: TrackContext, stage: str, stamp: str | None) -> None:
+    """A separation made again only for its files: its record keeps the time what was read from it knows it by."""
+    rec = stage_record(ctx, stage)
+    if stamp and rec and rec.get("status") == "ok":
+        write_json_atomic(ctx.stage_json(stage), dict(rec, finished_at=stamp, files_made_at=rec.get("finished_at")))
+
+
+def tidy(ctx: TrackContext) -> int:
+    """Take the stems away, and what a separation left half done: the bytes that were freed. The mix (what the player
+    plays), the records and the covers stay. A file that is open just then stays too, and goes the next time."""
+    import shutil
+    freed = 0
+    for d in [ctx.stems_dir / g for g in STEM_GROUPS.values()] + [ctx.work_dir / "tmp_sep"]:
+        if not d.is_dir():
+            continue
+        before = sum(p.stat().st_size for p in d.rglob("*") if p.is_file())
+        shutil.rmtree(d, ignore_errors=True)
+        freed += before - (sum(p.stat().st_size for p in d.rglob("*") if p.is_file()) if d.is_dir() else 0)
+    return freed
+
+
+def read_through(ctx: TrackContext) -> bool:
+    """Whether every stage of the usual kind that reads the stems has run on this song."""
+    from .stages import DEPENDS, PROFILES
+    ran = {st: (stage_record(ctx, st) or {}).get("status") for st in PROFILES["dev"]["stages"]}
+    return all(ran[st] == "ok" for st in ran if "separate4" in DEPENDS[st]) and ran["separate4"] == "ok"
+
+
+def may_tidy(ctx: TrackContext) -> bool:
+    """Not the eval tracks (the local configuration names them): their stages are made again and again."""
+    from .config import load_config
+    named = load_config().get("tracks") or {}
+    return ctx.slug not in named and ctx.work_dir.name not in named
 
 
 def summary(ctx: TrackContext) -> dict:

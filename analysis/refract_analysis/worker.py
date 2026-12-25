@@ -6,7 +6,7 @@ Requests, one JSON object per line on stdin (`id` is echoed on every reply):
 
     {"id": 1, "cmd": "analyze", "file": "C:/.../song.mp3", "slug": "song", "title": "...",
                "profile": "medium", "stages": ["beats"], "force": ["beats"] | "all", "out": "maps/song.json",
-               "stop_file": "C:/.../stop-analysis", "lanes": true}
+               "stop_file": "C:/.../stop-analysis", "lanes": true, "keep_stems": false}
     {"id": 2, "cmd": "run", "slug": "one", "profile": "medium", "force": ...}      a named eval track
     {"id": 3, "cmd": "assemble", "slug": "one", "profile": "medium"}
     {"id": 4, "cmd": "status", "slug": "one"}
@@ -113,6 +113,7 @@ def handle(req: dict, device: str, emit) -> dict:
         return run_track(ctx, stages, dev, _force(req), env, profile,
                          in_process=True, dry_run=bool(req.get("dry_run")), emit=emit, out=out,
                          stop_file=Path(req["stop_file"]) if req.get("stop_file") else None,
+                         tidy=cmd == "analyze" and not (req.get("keep_stems") or local_option("keep_stems")),
                          lanes=_lanes() if req.get("lanes", True) and dev != "cpu" else None)
     if cmd == "stage":
         rec = run_stage(_ctx_for_target(req["target"]), req["stage"], req.get("device") or device,

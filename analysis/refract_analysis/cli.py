@@ -15,6 +15,7 @@
   refract assemble <slug|all> [--profile p]      rebuild maps/<slug>.json (+ .eval.json) from cached stages (the map's own profile unless given)
   refract status [slug|all]                      which stages ran, on what, how long
   refract cache list | show <slug|hash> | forget <slug|hash> --stages a,b [--stems] | adopt
+                | tidy <slug|hash|all>            the separated parts of songs whose maps are made, taken off the disk
   refract worker [--device auto]                 long-lived JSON-lines worker that keeps models loaded
   refract stage <slug|entry-dir> <stage>         run one stage in this process (what the runner spawns)
   refract models [--fetch] [--json]              the models it downloads, their sizes and licences; --fetch: get them now
@@ -264,6 +265,16 @@ def plan_track(ctx: TrackContext, stages: list[str], force: list[str] | None, st
             plan.append({"stage": stage, "action": "run", "reason": f"skipped last time: {reason[:80]}"})
         else:
             plan.append({"stage": stage, "action": "run", "reason": f"{state}: {reason}"[:120]})
+    # the separations whose files are no longer there, where a stage that runs reads them (cache.py): made again ahead of it,
+    # also where they were not asked for
+    for stage in cache.parts_wanted(ctx, [p["stage"] for p in plan if p["action"] == "run"]):
+        again = {"stage": stage, "action": "run", "reason": "its files were cleared, and are read again",
+                 "stamp": cache.finished_at(cache.stage_record(ctx, stage))}
+        at = next((i for i, p in enumerate(plan) if p["stage"] == stage), None)
+        if at is not None:
+            plan[at] = again
+        else:
+            plan.insert(next((i for i, p in enumerate(plan) if STAGE_ORDER.index(p["stage"]) > STAGE_ORDER.index(stage)), len(plan)), again)
     return plan
 
 
@@ -334,6 +345,8 @@ def _run_one(ctx: TrackContext, p: dict, device: str, runner, in_process: bool, 
     finally:
         if listening:
             ROUTER.listen(None)
+    if p.get("stamp"):
+        cache.keep_stamp(ctx, stage, p["stamp"])
     if in_process and models.ensure_room():
         print(f"[{stage}] registry released its models: VRAM below the {models.BUDGET_FREE_GIB:.0f} GiB budget", flush=True)
     if emit:
@@ -344,8 +357,9 @@ def _run_one(ctx: TrackContext, p: dict, device: str, runner, in_process: bool, 
 
 def run_track(ctx: TrackContext, stages: list[str], device: str, force: list[str] | None, stage_env: dict | None,
               profile: str, in_process: bool = False, dry_run: bool = False, emit=None, out: Path | None = None,
-              stop_file: Path | None = None, lanes: dict | None = None) -> dict:
-    """Run the stages a profile asks for (those the cache cannot answer), then assemble. `stop_file`:
+              stop_file: Path | None = None, lanes: dict | None = None, tidy: bool = False) -> dict:
+    """Run the stages a profile asks for (those the cache cannot answer), then assemble. `tidy`: with every
+    stage done and the map written, the song's stems go (cache.tidy; never an eval track's). `stop_file`:
     once that file exists the run stops before its next stage, with what ran cached and no map written.
     `lanes`: run two stages at a time (lanes.py), `{"gpu": runner, "cpu": runner}`, each with the
     signature of `run_stage`; the card's lane is the one `in_process` speaks of. Without it the stages
@@ -425,6 +439,10 @@ def run_track(ctx: TrackContext, stages: list[str], device: str, force: list[str
         return {"paused": True, "before": paused_before, "slug": ctx.slug}
     result = assemble_track(ctx, profile, out=out)
     result["records"] = {k: v.get("status") for k, v in records.items()}
+    if tidy and "failed" not in result["records"].values() and cache.may_tidy(ctx):
+        freed = cache.tidy(ctx)
+        if freed:
+            print(f"=== {ctx.slug}: its parts cleared, {freed / 1e6:.0f} MB", flush=True)
     result["wall_s"] = round(time.perf_counter() - t_run0, 1)
     print(f"=== {ctx.slug}: run finished in {result['wall_s']:.0f}s wall clock", flush=True)
     if emit:
@@ -522,6 +540,21 @@ def cmd_cache(a) -> None:
         before = {e["dir"] for e in cache.entries(root) if not e.get("adopted")}
         after = cache.entries(root)
         print(f"  {len(after)} entries under {root}; {sum(1 for e in after if e.get('adopted'))} adopted from pilot-era records")
+    elif a.action == "tidy":
+        # (every song's, or one's: only where all that reads the parts has run)
+        if not a.key:
+            sys.exit("cache tidy needs a slug or hash, or all")
+        found = cache.entries(root) if a.key == "all" else [e for e in [cache.find(root, a.key)] if e]
+        if not found:
+            sys.exit(f"no cache entry for {a.key}")
+        total = n = 0
+        for e in found:
+            ctx = cache.context_for_entry(root, e)
+            if not cache.may_tidy(ctx) or not cache.read_through(ctx):
+                continue
+            freed = cache.tidy(ctx)
+            n, total = n + (freed > 0), total + freed
+        print(f"  the parts of {n} songs cleared, {total / 1e9:.1f} GB")
     elif a.action in ("show", "forget"):
         if not a.key:
             sys.exit("cache show|forget needs a slug or hash")
@@ -555,6 +588,7 @@ def main(argv=None) -> None:
         p.add_argument("--in-process", action="store_true", help="run stages in this process (models stay loaded between stages)")
         p.add_argument("--parallel", action="store_true", help="two stages at a time: the card's lane and the CPU's lane")
         p.add_argument("--events", action="store_true", help="print one `@event {json}` line per step (the track and its plan, each stage, the map written)")
+        p.add_argument("--keep-stems", action="store_true", help="leave the song's separated parts on the disk once its map is written")
         p.add_argument("--stop-file", help="a file that, once it exists, stops the run before its next stage (what ran stays cached)")
 
     p = sub.add_parser("analyze", help="analyse one audio file"); p.add_argument("file")
@@ -568,7 +602,7 @@ def main(argv=None) -> None:
                    help="default: the profile the track's existing map was built with, else " + DEFAULT_PROFILE)
     p.add_argument("--out")
     p = sub.add_parser("status"); p.add_argument("slug", nargs="?", default="all")
-    p = sub.add_parser("cache"); p.add_argument("action", choices=["list", "show", "forget", "adopt"]); p.add_argument("key", nargs="?")
+    p = sub.add_parser("cache"); p.add_argument("action", choices=["list", "show", "forget", "adopt", "tidy"]); p.add_argument("key", nargs="?")
     p.add_argument("--stages", help="for forget: comma list or all"); p.add_argument("--stems", action="store_true")
     p = sub.add_parser("worker", help="JSON-lines worker on stdin/stdout; models stay loaded"); p.add_argument("--device", default="auto")
     p = sub.add_parser("models", help="the models the analysis downloads"); p.add_argument("--fetch", action="store_true", help="download what is not here yet")
@@ -603,7 +637,8 @@ def main(argv=None) -> None:
         try:
             for ctx in ctxs:
                 run_track(ctx, stages, a.device, _parse_force(a.force), env, a.profile, in_process=a.in_process,
-                          dry_run=a.dry_run, emit=emit, out=out, stop_file=stop_file, lanes=lanes)
+                          dry_run=a.dry_run, emit=emit, out=out, stop_file=stop_file, lanes=lanes,
+                          tidy=a.cmd == "analyze" and not (a.keep_stems or local_option("keep_stems")))
         finally:
             if host is not None:
                 host.close()

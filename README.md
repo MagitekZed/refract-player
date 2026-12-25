@@ -21,7 +21,7 @@ It runs on your own computer, with your own music files. No song comes with it, 
 - **An NVIDIA graphics card**: RTX 20 series or newer, with 8 GB or more. On another card the shows and the game run,
   but the listening is left to the processor, which takes very long for each song.
 - **32 GB of memory.** With 16 GB there is a lighter way, which setup offers.
-- **20 GB of free disk space**, and about 0.2 GB for each song.
+- **20 GB of free disk space**, and about 50 MB for each song.
 - **Chrome or Edge.**
 - **A free [Hugging Face](https://huggingface.co) account.** One of the models asks everyone to accept its licence.
 
