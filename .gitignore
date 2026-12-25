@@ -1,0 +1,57 @@
+# node / electron / web
+node_modules/
+dist/
+out/
+.vite/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ML weights and caches (fetched, never committed)
+models/
+weights/
+checkpoints/
+.cache/
+cache/
+
+# audio and separated stems (test material lives outside the repo)
+*.mp3
+*.flac
+*.wav
+*.m4a
+*.ogg
+*.opus
+stems/
+
+# local config and secrets
+.env
+.env.*
+*.local
+
+# os / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+
+# captures and exported videos (a few of the first captures are in git; no new one is)
+rig/spike/
+*.mp4
+*.webm
+
+# local config variants
+*.local.json
+*.local.toml
+
+# Claude Code session config (launch.json etc.)
+.claude/
+
+# song maps hold the songs' notes: not for a public repo
+maps/*.json

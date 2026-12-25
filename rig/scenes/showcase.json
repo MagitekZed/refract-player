@@ -1,0 +1,1125 @@
+{
+  "schema": "rig-scene-0.1",
+  "name": "showcase",
+  "sheet": "showcase",
+  "notes": "The default rig plus eleven more laser projectors in four room positions (19 in all), for the showcase tour (?scene=showcase): a row on top of the portal truss, a second overhead pair deeper in the house, a lower side-wall pair, and a pair behind the main camera. The owner's note after the first tour: more laser emitters, in more directions and clusters. docs/RIG-DESIGN.md carries the house rig's full laser plan.",
+  "stage": {
+    "floorY": 0,
+    "apronZ": 2,
+    "wall": {
+      "z": -12,
+      "halfWidth": 14,
+      "bottom": 0.6,
+      "top": 9.6
+    }
+  },
+  "pieces": [
+    {
+      "type": "floor",
+      "size": [
+        70,
+        70
+      ],
+      "centre": [
+        0,
+        -4
+      ]
+    },
+    {
+      "type": "lip",
+      "width": 44,
+      "z": 2
+    },
+    {
+      "type": "led-wall",
+      "z": -12,
+      "halfWidth": 14,
+      "bottom": 0.6,
+      "top": 9.6
+    },
+    {
+      "type": "truss",
+      "axis": "x",
+      "length": 28.5,
+      "at": [
+        0,
+        11,
+        0
+      ]
+    },
+    {
+      "type": "truss",
+      "axis": "y",
+      "length": 11,
+      "at": [
+        -14,
+        5.5,
+        0
+      ]
+    },
+    {
+      "type": "truss",
+      "axis": "y",
+      "length": 11,
+      "at": [
+        14,
+        5.5,
+        0
+      ]
+    },
+    {
+      "type": "truss",
+      "axis": "x",
+      "length": 28.5,
+      "at": [
+        0,
+        6.5,
+        -9
+      ]
+    },
+    {
+      "type": "truss",
+      "axis": "x",
+      "length": 28.5,
+      "at": [
+        0,
+        12.2,
+        -9
+      ]
+    },
+    {
+      "type": "truss",
+      "axis": "y",
+      "length": 12.2,
+      "at": [
+        -14,
+        6.1,
+        -9
+      ]
+    },
+    {
+      "type": "truss",
+      "axis": "y",
+      "length": 12.2,
+      "at": [
+        14,
+        6.1,
+        -9
+      ]
+    },
+    {
+      "type": "truss",
+      "axis": "x",
+      "length": 32,
+      "at": [
+        0,
+        9.5,
+        12
+      ]
+    },
+    {
+      "type": "truss",
+      "axis": "y",
+      "length": 9.5,
+      "at": [
+        -16,
+        4.75,
+        12
+      ]
+    },
+    {
+      "type": "truss",
+      "axis": "y",
+      "length": 9.5,
+      "at": [
+        16,
+        4.75,
+        12
+      ]
+    },
+    {
+      "type": "truss",
+      "axis": "x",
+      "length": 34.5,
+      "at": [
+        0,
+        13,
+        22
+      ]
+    },
+    {
+      "type": "truss",
+      "axis": "y",
+      "length": 13,
+      "at": [
+        -17,
+        6.5,
+        22
+      ]
+    },
+    {
+      "type": "truss",
+      "axis": "y",
+      "length": 13,
+      "at": [
+        17,
+        6.5,
+        22
+      ]
+    }
+  ],
+  "jobs": {
+    "at-stage": {
+      "point": [
+        0,
+        1.5,
+        -5
+      ]
+    },
+    "over-crowd": {
+      "point": [
+        0,
+        4,
+        36
+      ]
+    },
+    "sky": {
+      "direction": [
+        0,
+        1,
+        0.25
+      ]
+    },
+    "cross-room": {
+      "direction": [
+        1,
+        0,
+        0.2
+      ]
+    },
+    "floor": {
+      "direction": [
+        0.25,
+        -1,
+        0.35
+      ]
+    }
+  },
+  "cameras": {
+    "wide": {
+      "pos": [
+        0,
+        5.5,
+        32
+      ],
+      "look": [
+        0,
+        5.5,
+        -4
+      ],
+      "fov": 48
+    },
+    "mid": {
+      "pos": [
+        0,
+        4.5,
+        24
+      ],
+      "look": [
+        0,
+        5.2,
+        -5
+      ],
+      "fov": 48
+    },
+    "low": {
+      "pos": [
+        0,
+        1.6,
+        26
+      ],
+      "look": [
+        0,
+        5.5,
+        -6
+      ],
+      "fov": 50
+    },
+    "crowd": {
+      "pos": [
+        2.5,
+        1.7,
+        17
+      ],
+      "look": [
+        -1.5,
+        9.5,
+        -6
+      ],
+      "fov": 68
+    }
+  },
+  "roles": {
+    "laser": ["cluster:lasers", "laser-over", "laser-side", "laser-top", "laser-house-b", "laser-wall-low", "laser-foh"]
+  },
+  "clusters": [
+    {
+      "name": "floor",
+      "class": "spot",
+      "mirror": "pairs+centre",
+      "note": "downstage deck edge, standing: floor fans rising from the deck",
+      "frame": {
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "fwd": [
+          0,
+          0,
+          1
+        ]
+      },
+      "members": [
+        {
+          "pos": [
+            -15,
+            0.35,
+            1
+          ]
+        },
+        {
+          "pos": [
+            -10,
+            0.35,
+            1
+          ]
+        },
+        {
+          "pos": [
+            -5,
+            0.35,
+            1
+          ]
+        },
+        {
+          "pos": [
+            0,
+            0.35,
+            1
+          ]
+        }
+      ],
+      "home": {
+        "pan": 0,
+        "tilt": 20,
+        "zoom": 10
+      },
+      "jobs": [
+        "sky",
+        "over-crowd"
+      ]
+    },
+    {
+      "name": "deck",
+      "class": "spot",
+      "mirror": "pairs+centre",
+      "note": "upstage, in front of the LED wall, standing: beams over the heads toward the house",
+      "frame": {
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "fwd": [
+          0,
+          0,
+          1
+        ]
+      },
+      "members": [
+        {
+          "pos": [
+            -15,
+            0.35,
+            -10.8
+          ]
+        },
+        {
+          "pos": [
+            -10,
+            0.35,
+            -10.8
+          ]
+        },
+        {
+          "pos": [
+            -5,
+            0.35,
+            -10.8
+          ]
+        },
+        {
+          "pos": [
+            0,
+            0.35,
+            -10.8
+          ]
+        }
+      ],
+      "home": {
+        "pan": 0,
+        "tilt": 20,
+        "zoom": 10
+      },
+      "jobs": [
+        "sky",
+        "over-crowd"
+      ]
+    },
+    {
+      "name": "truss",
+      "class": "spot",
+      "mirror": "pairs+centre",
+      "note": "portal truss, hanging: the frame",
+      "frame": {
+        "up": [
+          0,
+          -1,
+          0
+        ],
+        "fwd": [
+          0,
+          0,
+          1
+        ]
+      },
+      "members": [
+        {
+          "pos": [
+            -15,
+            10.55,
+            0
+          ]
+        },
+        {
+          "pos": [
+            -10,
+            10.55,
+            0
+          ]
+        },
+        {
+          "pos": [
+            -5,
+            10.55,
+            0
+          ]
+        },
+        {
+          "pos": [
+            0,
+            10.55,
+            0
+          ]
+        }
+      ],
+      "home": {
+        "pan": 0,
+        "tilt": 30,
+        "zoom": 10
+      },
+      "jobs": [
+        "at-stage",
+        "over-crowd",
+        "floor"
+      ]
+    },
+    {
+      "name": "mid",
+      "class": "spot",
+      "mirror": "pairs+centre",
+      "note": "mid upstage truss, hanging",
+      "frame": {
+        "up": [
+          0,
+          -1,
+          0
+        ],
+        "fwd": [
+          0,
+          0,
+          1
+        ]
+      },
+      "members": [
+        {
+          "pos": [
+            -15,
+            6.05,
+            -9
+          ]
+        },
+        {
+          "pos": [
+            -10,
+            6.05,
+            -9
+          ]
+        },
+        {
+          "pos": [
+            -5,
+            6.05,
+            -9
+          ]
+        },
+        {
+          "pos": [
+            0,
+            6.05,
+            -9
+          ]
+        }
+      ],
+      "home": {
+        "pan": 0,
+        "tilt": 30,
+        "zoom": 10
+      },
+      "jobs": [
+        "at-stage",
+        "sky",
+        "over-crowd"
+      ]
+    },
+    {
+      "name": "high",
+      "class": "spot",
+      "mirror": "pairs+centre",
+      "note": "high upstage truss, hanging",
+      "frame": {
+        "up": [
+          0,
+          -1,
+          0
+        ],
+        "fwd": [
+          0,
+          0,
+          1
+        ]
+      },
+      "members": [
+        {
+          "pos": [
+            -15,
+            11.75,
+            -9
+          ]
+        },
+        {
+          "pos": [
+            -10,
+            11.75,
+            -9
+          ]
+        },
+        {
+          "pos": [
+            -5,
+            11.75,
+            -9
+          ]
+        },
+        {
+          "pos": [
+            0,
+            11.75,
+            -9
+          ]
+        }
+      ],
+      "home": {
+        "pan": 0,
+        "tilt": 30,
+        "zoom": 10
+      },
+      "jobs": [
+        "at-stage",
+        "sky",
+        "over-crowd"
+      ]
+    },
+    {
+      "name": "foh",
+      "class": "spot",
+      "mirror": "pairs+centre",
+      "note": "front-of-house truss behind the camera, hanging, facing the stage",
+      "frame": {
+        "up": [
+          0,
+          -1,
+          0
+        ],
+        "fwd": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "members": [
+        {
+          "pos": [
+            -15,
+            9.05,
+            12
+          ]
+        },
+        {
+          "pos": [
+            -10,
+            9.05,
+            12
+          ]
+        },
+        {
+          "pos": [
+            -5,
+            9.05,
+            12
+          ]
+        },
+        {
+          "pos": [
+            0,
+            9.05,
+            12
+          ]
+        }
+      ],
+      "home": {
+        "pan": 0,
+        "tilt": 40,
+        "zoom": 10
+      },
+      "jobs": [
+        "at-stage",
+        "floor"
+      ]
+    },
+    {
+      "name": "towers",
+      "class": "spot",
+      "mirror": "pairs+centre",
+      "note": "three up each portal leg (pan axis along x: positive pan lifts the beam), plus the apex head standing on top of the portal truss",
+      "members": [
+        {
+          "pos": [
+            -13.5,
+            9,
+            0
+          ],
+          "frame": {
+            "up": [
+              1,
+              0,
+              0
+            ],
+            "fwd": [
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "pos": [
+            -13.5,
+            6,
+            0
+          ],
+          "frame": {
+            "up": [
+              1,
+              0,
+              0
+            ],
+            "fwd": [
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "pos": [
+            -13.5,
+            3,
+            0
+          ],
+          "frame": {
+            "up": [
+              1,
+              0,
+              0
+            ],
+            "fwd": [
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "pos": [
+            0,
+            11.5,
+            0
+          ],
+          "frame": {
+            "up": [
+              0,
+              1,
+              0
+            ],
+            "fwd": [
+              0,
+              0,
+              1
+            ]
+          }
+        }
+      ],
+      "home": {
+        "pan": 0,
+        "tilt": 60,
+        "zoom": 10
+      },
+      "jobs": [
+        "cross-room",
+        "at-stage"
+      ]
+    },
+    {
+      "name": "wash-truss",
+      "class": "wash",
+      "mirror": "pairs",
+      "note": "portal truss, hanging, a little downstage of the spots",
+      "frame": {
+        "up": [
+          0,
+          -1,
+          0
+        ],
+        "fwd": [
+          0,
+          0,
+          1
+        ]
+      },
+      "members": [
+        {
+          "pos": [
+            -12.5,
+            10.55,
+            0.7
+          ]
+        },
+        {
+          "pos": [
+            -2.5,
+            10.55,
+            0.7
+          ]
+        }
+      ],
+      "home": {
+        "pan": 0,
+        "tilt": 25,
+        "zoom": 50
+      },
+      "jobs": [
+        "floor",
+        "at-stage"
+      ]
+    },
+    {
+      "name": "wash-high",
+      "class": "wash",
+      "mirror": "pairs",
+      "note": "high upstage truss, hanging",
+      "frame": {
+        "up": [
+          0,
+          -1,
+          0
+        ],
+        "fwd": [
+          0,
+          0,
+          1
+        ]
+      },
+      "members": [
+        {
+          "pos": [
+            -12.5,
+            11.75,
+            -8.3
+          ]
+        },
+        {
+          "pos": [
+            -2.5,
+            11.75,
+            -8.3
+          ]
+        }
+      ],
+      "home": {
+        "pan": 0,
+        "tilt": 25,
+        "zoom": 50
+      },
+      "jobs": [
+        "floor",
+        "at-stage"
+      ]
+    },
+    {
+      "name": "lasers",
+      "class": "laser",
+      "mirror": "pairs",
+      "note": "upstage corners, standing on the deck in front of the wall: fans toward the house (the original spike position; the bare selector `lasers` means every laser, this cluster is cluster:lasers)",
+      "frame": {
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "fwd": [
+          0,
+          0,
+          1
+        ]
+      },
+      "members": [
+        {
+          "pos": [
+            -12.5,
+            0.4,
+            -10.8
+          ]
+        }
+      ],
+      "home": {
+        "pan": 0,
+        "tilt": 80,
+        "zoom": 0
+      },
+      "laser": {
+        "beams": 9,
+        "width": 0.06
+      },
+      "jobs": [
+        "sky",
+        "over-crowd"
+      ]
+    },
+    {
+      "name": "laser-floor",
+      "class": "laser",
+      "mirror": "pairs",
+      "note": "apron floor: pan axis horizontal (upstage), beam straight up at tilt 90, so tilt tips the fan upstage and pan leans it inward: symmetric Vs rising from the deck and crossing above the performers",
+      "frame": {
+        "up": [
+          0,
+          0,
+          -1
+        ],
+        "fwd": [
+          0,
+          1,
+          0
+        ]
+      },
+      "members": [
+        {
+          "pos": [
+            -7.5,
+            0.35,
+            0.3
+          ]
+        }
+      ],
+      "home": {
+        "pan": 0,
+        "tilt": 90,
+        "zoom": 0
+      },
+      "laser": {
+        "beams": 7,
+        "width": 0.09
+      },
+      "jobs": [
+        "sky",
+        "cross-room"
+      ]
+    },
+    {
+      "name": "laser-over",
+      "class": "laser",
+      "mirror": "pairs",
+      "note": "rigging over the audience (the house truss), hanging, aimed back at the stage: tilt 78 reaches the wall mid-height, tilt 70 the upstage deck; behind the crowd camera",
+      "frame": {
+        "up": [
+          0,
+          -1,
+          0
+        ],
+        "fwd": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "members": [
+        {
+          "pos": [
+            -5,
+            12.55,
+            22
+          ]
+        }
+      ],
+      "home": {
+        "pan": 0,
+        "tilt": 80,
+        "zoom": 0
+      },
+      "laser": {
+        "beams": 15,
+        "width": 0.05
+      },
+      "jobs": [
+        "at-stage",
+        "over-crowd"
+      ]
+    },
+    {
+      "name": "laser-side",
+      "class": "laser",
+      "mirror": "pairs",
+      "note": "house sides, on the FOH towers at mid-height, aimed across the house and a little upstage: low beams over the heads that cross on the centre line",
+      "frame": {
+        "up": [
+          0,
+          -1,
+          0
+        ],
+        "fwd": [
+          1,
+          0,
+          -0.35
+        ]
+      },
+      "members": [
+        {
+          "pos": [
+            -16.3,
+            6.5,
+            12
+          ]
+        }
+      ],
+      "home": {
+        "pan": 0,
+        "tilt": 80,
+        "zoom": 0
+      },
+      "laser": {
+        "beams": 7,
+        "width": 0.05
+      },
+      "jobs": [
+        "cross-room",
+        "over-crowd"
+      ]
+    },
+    {
+      "name": "laser-top",
+      "class": "laser",
+      "mirror": "pairs+centre",
+      "note": "standing on top of the portal truss: a row of five fans leaving the stage top upward over the crowd (the festival-rainbow-fans position); tilt 90 is horizontal toward the house, smaller tilts lift the fan",
+      "frame": {
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "fwd": [
+          0,
+          0,
+          1
+        ]
+      },
+      "members": [
+        {
+          "pos": [
+            -10,
+            11.4,
+            0
+          ]
+        },
+        {
+          "pos": [
+            -5,
+            11.4,
+            0
+          ]
+        },
+        {
+          "pos": [
+            0,
+            11.4,
+            0
+          ]
+        }
+      ],
+      "home": {
+        "pan": 0,
+        "tilt": 70,
+        "zoom": 0
+      },
+      "laser": {
+        "beams": 12,
+        "width": 0.05
+      },
+      "jobs": [
+        "sky",
+        "over-crowd"
+      ]
+    },
+    {
+      "name": "laser-house-b",
+      "class": "laser",
+      "mirror": "pairs",
+      "note": "a second overhead pair deeper in the house (behind laser-over), hanging, aimed back at the stage: the ceiling-mounted lasers of subtronics-ceiling-lasers",
+      "frame": {
+        "up": [
+          0,
+          -1,
+          0
+        ],
+        "fwd": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "members": [
+        {
+          "pos": [
+            -9,
+            12.5,
+            30
+          ]
+        }
+      ],
+      "home": {
+        "pan": 0,
+        "tilt": 80,
+        "zoom": 0
+      },
+      "laser": {
+        "beams": 15,
+        "width": 0.05
+      },
+      "jobs": [
+        "at-stage",
+        "over-crowd"
+      ]
+    },
+    {
+      "name": "laser-wall-low",
+      "class": "laser",
+      "mirror": "pairs",
+      "note": "side walls, lower and deeper than laser-side: a second cross-room layer at head height (blue-lattice-ceiling's low canopy)",
+      "frame": {
+        "up": [
+          0,
+          -1,
+          0
+        ],
+        "fwd": [
+          1,
+          0,
+          -0.35
+        ]
+      },
+      "members": [
+        {
+          "pos": [
+            -16.3,
+            3.6,
+            20
+          ]
+        }
+      ],
+      "home": {
+        "pan": 0,
+        "tilt": 85,
+        "zoom": 0
+      },
+      "laser": {
+        "beams": 9,
+        "width": 0.05
+      },
+      "jobs": [
+        "cross-room",
+        "over-crowd"
+      ]
+    },
+    {
+      "name": "laser-foh",
+      "class": "laser",
+      "mirror": "pairs",
+      "note": "behind the main camera on the FOH position, hanging, aimed at the stage: beams that pass the wide camera on both sides",
+      "frame": {
+        "up": [
+          0,
+          -1,
+          0
+        ],
+        "fwd": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "members": [
+        {
+          "pos": [
+            -4,
+            7,
+            36
+          ]
+        }
+      ],
+      "home": {
+        "pan": 0,
+        "tilt": 85,
+        "zoom": 0
+      },
+      "laser": {
+        "beams": 12,
+        "width": 0.05
+      },
+      "jobs": [
+        "at-stage",
+        "over-crowd"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Refract map viewer</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header id="bar">
+      <select id="track"></select>
+      <button id="play" title="space">▶</button>
+      <span id="clock" class="mono">0:00.000</span>
+      <span id="barpos" class="mono"></span>
+      <label>drums <select id="drumSource"></select></label>
+      <label>notes <select id="noteSource"></select></label>
+      <label>zoom <input id="zoom" type="range" min="0" max="100" value="35" /></label>
+      <label title="the song reading (planner/src/reading): its sections and functions, the grid's trust, what plays per bar, the level rules"><input id="showReading" type="checkbox" checked /> reading</label>
+      <label title="the planner's cue sheet (maps/&lt;slug&gt;.cues.json) as lanes above the map"><input id="showCues" type="checkbox" checked /> cues</label>
+      <label title="reference choreography: a Beat Saber map's lighting lane on this clock (maps/&lt;slug&gt;.ref-lights.json)"><input id="showRef" type="checkbox" checked /> reference</label>
+      <span id="vstatus" class="saved">verdicts saved</span>
+      <span id="hint">click: seek · wheel: scroll · ctrl+wheel: zoom · ←/→: 5 s · [ ]: bar · F: follow · ✓/✗ boxes per lane and section (shift+click: note) · V / X / C on the hovered lane</span>
+    </header>
+    <main>
+      <canvas id="tl"></canvas>
+      <aside id="info"><div id="infoBody">loading…</div></aside>
+    </main>
+    <audio id="audio" preload="auto"></audio>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

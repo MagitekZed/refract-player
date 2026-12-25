@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Refract props</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #07070a; color: #c8c8d0; font: 13px/1.4 system-ui, sans-serif; overflow: hidden; }
+  #view { display: block; width: 100vw; height: calc(100vh - 70px); }
+  #bar { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 8px 16px 2px; }
+  #info { padding: 2px 16px 6px; font-variant-numeric: tabular-nums; color: #9a9aa6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #info b { color: #fff; font-weight: 600; }
+  button, select, input { font: inherit; }
+  .sep { width: 1px; height: 18px; background: #2a2a32; }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="bar">
+  <span id="pages"></span>
+  <label>object <select id="object"><option value="kit">Drum kit</option><option value="guitar">Guitar</option><option value="bass">Bass</option><option value="amps">Amps and wedges</option><option value="keys">Keys and synth</option><option value="piano">Grand piano</option><option value="stage">Deck, mic stands, stool</option><option value="pa">PA and subs</option><option value="booth">DJ booth</option></select></label>
+  <label>build <select id="piece"><option value="new">Rebuilt</option><option value="old">As it is today</option></select></label>
+  <span class="sep"></span>
+  <label><input id="shine" type="checkbox" checked /> shine</label>
+  <label><input id="tex" type="checkbox" checked /> textures</label>
+  <label><input id="dress" type="checkbox" checked /> rug and dressing</label>
+  <label>small detail <select id="fine"><option value="auto">by the view's start</option><option value="on">always</option><option value="off">never</option></select></label>
+  <span class="sep"></span>
+  <label>light <select id="light"><option value="plain">Plain white</option><option value="show">A show's beams</option></select></label>
+  <label><input id="freeze" type="checkbox" /> hold the lights</label>
+  <label>view <select id="cam"><option value="turn">Around it</option><option value="close">The show's close shot</option><option value="wide">The show's wide shot</option><option value="near">Up close</option></select></label>
+  <label><input id="spin" type="checkbox" /> turn it</label>
+  <label><input id="move" type="checkbox" /> play it</label>
+  <label><input id="aa" type="checkbox" checked /> edge smoothing</label>
+</div>
+<div id="info">loading...</div>
+<script type="module" src="/src/page-menu.ts"></script>
+<script type="module" src="/src/props-page.ts"></script>
+</body>
+</html>

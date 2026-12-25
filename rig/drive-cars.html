@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Refract traffic</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #000; color: #c8c8d0; font: 13px/1.4 system-ui, sans-serif; overflow: hidden; }
+  #view { display: block; width: 100vw; height: calc(100vh - 64px); }
+  body.bare #view { height: 100vh; }
+  body.bare #chrome { display: none; }
+  #bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 8px 16px 2px; }
+  #info { padding: 2px 16px 6px; font-variant-numeric: tabular-nums; color: #9a9aa6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #info b { color: #fff; font-weight: 600; }
+  #info .dim { color: #6a6a76; }
+  button, input { font: inherit; }
+  input[type=number] { width: 7em; }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="chrome">
+<div id="bar">
+  <span id="pages"></span>
+  <label>seed <input id="seed" type="number" min="0" step="1" /></label>
+  <button id="again">new seed</button>
+  <span style="color:#6a6a76">drag to orbit, 1-7 a row up close, 0 all of them, S capture</span>
+</div>
+<div id="info">loading...</div>
+</div>
+<script type="module" src="/src/page-menu.ts"></script>
+<script type="module" src="/src/drive/car-gallery.ts"></script>
+</body>
+</html>

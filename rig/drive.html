@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Refract night drive</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #000; color: #c8c8d0; font: 13px/1.4 system-ui, sans-serif; overflow: hidden; }
+  #view { display: block; width: 100vw; height: calc(100vh - 92px); }
+  body.bare #view { height: 100vh; }
+  body.bare #chrome { display: none; }
+  #bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 8px 16px 2px; }
+  #seekrow { padding: 0 16px; }
+  #seek { width: 100%; }
+  #info { padding: 2px 16px 6px; font-variant-numeric: tabular-nums; color: #9a9aa6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #info b { color: #fff; font-weight: 600; }
+  #info .dim { color: #6a6a76; }
+  button, select, input { font: inherit; }
+  input[type=number] { width: 8em; }
+  /* the game (?game=1): its own row of controls, and its counts over the picture */
+  #gamebar, #gamehud, #gameflash, #gamecall { display: none; }
+  body.game #gamebar { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 6px 16px 0; }
+  /* (the picture takes what the controls leave, however many rows they wrap onto) */
+  body.game { display: flex; flex-direction: column; }
+  body.game #view { flex: 1 1 0; min-height: 0; height: auto; }
+  body.game #chrome { flex: none; }
+  body.game #drivekeys { display: none; }
+  #gamebar input[type=range] { width: 8em; vertical-align: middle; }
+  #gamebar output { display: inline-block; min-width: 3.4em; color: #fff; font-variant-numeric: tabular-nums; }
+  #gamebar .keys { color: #6a6a76; }
+  /* (in the player clear of its bars, where they are up: main.ts sets how far each covers) */
+  body.game #gamehud { display: block; position: fixed; inset: 14px 0 auto; top: calc(14px + var(--over-top, 0px)); left: var(--over-left, 0px); right: var(--over-right, 0px); transition: top 0.35s, left 0.25s, right 0.25s; text-align: center; pointer-events: none; color: #fff; font: 600 15px/1.3 system-ui, sans-serif; font-variant-numeric: tabular-nums; text-shadow: 0 0 6px #000, 0 0 2px #000; }
+  /* (on a panel of its own: a tunnel's lamps and a drop's beams drown white letters) */
+  #gamehud .box { display: inline-block; padding: 5px 20px 8px; border-radius: 10px; background: rgba(6, 6, 14, 0.72); }
+  /* (star power: gold round the score, and what is left of it along the top) */
+  #gamehud .box.starry { position: relative; box-shadow: 0 0 0 1.5px #ffc53d, 0 0 18px 2px rgba(255, 170, 46, 0.6); }
+  #gamehud .box.starry .star { position: absolute; left: 10px; right: 10px; top: -1.5px; height: 3px; border-radius: 2px; overflow: hidden; background: rgba(6, 6, 14, 0.9); }
+  #gamehud .box.starry .star i { display: block; height: 100%; margin: 0 auto; background: linear-gradient(90deg, #ff7a2f, #fff3c4, #ff7a2f); }
+  #gamehud .n { font-size: 26px; margin: 0 6px 0 18px; }
+  #gamehud .n:first-child { margin-left: 0; }
+  #gamehud .say { font-weight: 500; margin-top: 6px; color: #d8d8e4; }
+  /* the streak's times: dim until there is one, and warmer as it grows */
+  #gamehud .by { margin-left: 10px; font-size: 18px; color: #6a6a76; }
+  #gamehud .by2 { color: #fff; } #gamehud .by3 { color: #ffd36b; } #gamehud .by4 { color: #ff8a3d; } #gamehud .by8 { color: #ffd36b; text-shadow: 0 0 10px #ff9a3d; }
+  /* the city's power */
+  #gamehud .power { height: 5px; margin: 7px 0 2px; border-radius: 3px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
+  #gamehud .power i { display: block; height: 100%; border-radius: 3px; background: #7df3ff; }
+  #gamehud .power.low i { background: #ff4060; }
+  /* (filling: the player is riding beside roadworks) */
+  #gamehud .power.fed { box-shadow: 0 0 10px 1px #35d8ff; } #gamehud .power.fed i { background: linear-gradient(90deg, #35d8ff, #fff); }
+  /* the card before the song and after it */
+  #gamehud .card { display: inline-block; box-sizing: border-box; width: min(620px, calc(100% - 32px)); max-height: calc(100vh - 28px - var(--over-top, 0px) - var(--over-bottom, 0px)); overflow-y: auto; margin-top: max(0px, calc(38vh - 230px - var(--over-top, 0px))); padding: 26px 30px 22px; border-radius: 14px; background: rgba(6, 6, 14, 0.8); border: 1px solid rgba(255, 255, 255, 0.12); }
+  #gamehud .song { font-size: 28px; line-height: 1.15; }
+  #gamehud .under { font-weight: 500; color: #a8a8b8; margin-top: 4px; }
+  #gamehud .levels { display: flex; gap: 8px; margin: 20px 0 16px; pointer-events: auto; }
+  #gamehud .level { flex: 1 1 0; padding: 9px 4px 8px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.14); cursor: pointer; color: #c8c8d4; }
+  #gamehud .level:hover { border-color: rgba(255, 255, 255, 0.45); }
+  #gamehud .level.on { border-color: #fff; background: rgba(255, 255, 255, 0.1); color: #fff; }
+  #gamehud .level b { display: block; font-size: 13px; font-weight: 600; }
+  #gamehud .level span { display: block; font-size: 22px; line-height: 1.3; }
+  #gamehud .level i { display: block; font: 500 12px/1.3 system-ui, sans-serif; color: #9a9aaa; }
+  #gamehud .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; pointer-events: auto; }
+  #gamehud .go { font-size: 16px; padding: 8px 22px; border-radius: 999px; background: #fff; color: #0a0a14; text-shadow: none; cursor: pointer; max-width: 100%; box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #gamehud .go:hover { background: #dff9ff; }
+  #gamehud .go.next { background: rgba(255, 255, 255, 0.12); color: #fff; }
+  #gamehud .go.next:hover { background: rgba(255, 255, 255, 0.2); }
+  #gamehud .tip { font-weight: 500; font-size: 13px; color: #9a9aaa; margin-top: 10px; }
+  #gamehud .score { font-size: 56px; line-height: 1.1; margin-top: 12px; }
+  #gamehud .kept { font-weight: 500; color: #a8a8b8; min-height: 1.3em; }
+  #gamehud .kept.new { color: #ffd36b; font-weight: 600; }
+  #gamehud .facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; margin-top: 16px; font-weight: 500; font-size: 13px; color: #a8a8b8; }
+  #gamehud .facts b { display: block; font-size: 22px; line-height: 1.2; color: #fff; font-weight: 600; }
+  #gamehud .facts .razor b { color: #7df3ff; } #gamehud .facts .close b { color: #ffd36b; } #gamehud .facts .slalom b { color: #ff9a5c; }
+  #gamehud .hits { font-weight: 500; margin-top: 14px; color: #d8d8e4; }
+  /* a dodge's call, on the road behind the car */
+  /* a razor's and a close one's call, on the road behind the car (game-page.ts: call; `--way` which way the car went, -1 or 1). A
+     razor's: chrome letters slammed in white hot, cut through by a stroke of light, their halves sliding apart as they go. A close one's:
+     small and gold, a line drawn under it. (By transforms and opacity alone, on layers painted once: the picture behind has every frame) */
+  body.game #gamecall { display: block; position: fixed; left: 0; top: 0; translate: -50% -50%; pointer-events: none; --way: 1; --chrome: "Segoe UI Black", "Arial Black", system-ui, sans-serif; }
+  #gamecall > div { display: none; position: relative; }
+  #gamecall.razor > .rz, #gamecall.close > .cl, #gamecall.slalom > .sl, #gamecall.star > .st { display: block; }
+  .rz { font: italic 900 clamp(32px, 7vmin, 108px)/1 var(--chrome); letter-spacing: 0.03em; transform: rotate(-4deg); animation: rz-in 0.76s linear both; }
+  .rz > * { display: block; }
+  .rz .burst { position: absolute; inset: -0.9em -1.5em; background: radial-gradient(closest-side, rgba(170, 246, 255, 0.75), rgba(31, 196, 255, 0.42) 34%, rgba(255, 47, 170, 0.3) 62%, transparent); animation: rz-burst 0.76s ease-out both; }
+  .rz .lit { position: relative; color: #0a1626; -webkit-text-stroke: 0.1em #060a14; paint-order: stroke fill; text-shadow: 0 0 0.08em #c9fbff, 0 0 0.24em #45e0ff, 0 0 0.6em #1fb4ff, 0 0 1.1em #ff2faa; animation: rz-lit 0.76s linear both; }
+  .rz .hot { position: absolute; inset: 0; color: #fff; text-shadow: 0 0 0.15em #fff, 0 0 0.5em #7df3ff; animation: rz-hot 0.76s linear both; }
+  .rz .up, .rz .down { position: absolute; inset: -0.2em -0.3em; padding: 0.2em 0.3em; background: linear-gradient(180deg, #ffffff 30%, #d6fcff 46%, #5fe6ff 53%, #2f9bff 61%, #d9fbff 76%) text; color: transparent; }
+  .rz .up { clip-path: polygon(0 0, 100% 0, 100% 42%, 0 62%); animation: rz-up 0.76s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+  .rz .down { clip-path: polygon(0 62%, 100% 42%, 100% 100%, 0 100%); animation: rz-down 0.76s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+  .rz .stroke { position: absolute; left: -42%; right: -42%; top: 50%; height: 0.075em; margin-top: -0.02em; border-radius: 50%; background: linear-gradient(90deg, transparent, #7df3ff 22%, #fff 45%, #fff 55%, #7df3ff 78%, transparent); box-shadow: 0 0 0.22em #7df3ff, 0 0 0.6em #ff2faa; transform: rotate(-4.2deg) scaleX(0); transform-origin: calc(50% - 50% * var(--way)) 50%; animation: rz-stroke 0.76s linear both; }
+  @keyframes rz-in { 0% { opacity: 0; transform: translateX(calc(var(--way) * -0.9em)) rotate(-4deg) scale(1.7); } 9% { opacity: 1; transform: translateX(0) rotate(-4deg) scale(0.94); } 15% { transform: rotate(-4deg) scale(1.04); } 21% { transform: rotate(-4deg) scale(1); } 66% { opacity: 1; transform: rotate(-4deg) scale(1); } 100% { opacity: 0; transform: rotate(-4deg) scale(1.05); } }
+  @keyframes rz-burst { 0% { opacity: 0; transform: scale(0.4, 0.5); } 12% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; } 100% { opacity: 0; transform: scale(1.35, 1.1); } }
+  @keyframes rz-lit { 0%, 58% { opacity: 1; } 72%, 100% { opacity: 0; } }
+  @keyframes rz-hot { 0%, 11% { opacity: 1; } 30%, 100% { opacity: 0; } }
+  @keyframes rz-up { 0%, 14% { transform: none; } 24% { transform: translate(calc(var(--way) * 0.05em), -0.02em); } 66% { transform: translate(calc(var(--way) * 0.07em), -0.025em); } 100% { transform: translate(calc(var(--way) * 0.5em), -0.09em); } }
+  @keyframes rz-down { 0%, 14% { transform: none; } 24% { transform: translate(calc(var(--way) * -0.05em), 0.02em); } 66% { transform: translate(calc(var(--way) * -0.07em), 0.025em); } 100% { transform: translate(calc(var(--way) * -0.5em), 0.09em); } }
+  @keyframes rz-stroke { 0%, 8% { opacity: 1; transform: rotate(-4.2deg) scaleX(0); } 22% { opacity: 1; transform: rotate(-4.2deg) scaleX(1); } 40% { opacity: 0.55; } 66% { opacity: 0.35; transform: rotate(-4.2deg) scaleX(1); } 100% { opacity: 0; transform: rotate(-4.2deg) scaleX(1.15); } }
+  .cl { font: italic 800 clamp(13px, 2.3vmin, 32px)/1 "Segoe UI", system-ui, sans-serif; letter-spacing: 0.16em; text-indent: 0.16em; color: #ffd98a; text-shadow: 0 0 0.12em #120a00, 0 0 0.3em #120a00, 0 0 0.7em rgba(255, 176, 46, 0.55); animation: cl-in 0.5s ease-out both; }
+  .cl i { position: absolute; left: 0; right: 0; bottom: -0.36em; height: 2px; border-radius: 1px; background: linear-gradient(90deg, transparent, #ffc23d 30%, #fff1c9 50%, #ffc23d 70%, transparent); animation: cl-line 0.5s ease-out both; }
+  @keyframes cl-in { 0% { opacity: 0; transform: translateY(0.25em) scale(1.12); } 16% { opacity: 0.95; transform: none; } 58% { opacity: 0.9; } 100% { opacity: 0; transform: translateY(-0.2em); } }
+  @keyframes cl-line { 0% { transform: scaleX(0); } 45%, 100% { transform: scaleX(1.12); } }
+  /* a slalom driven whole: the sun's own colours, swept in the way the car went with its arrows ahead of it, and on out of the picture */
+  .sl { font: italic 900 clamp(28px, 6vmin, 92px)/1 var(--chrome); letter-spacing: 0.04em; animation: sl-in 0.82s linear both; }
+  .sl .word { display: block; position: relative; }
+  .sl .lit, .sl .face { display: block; }
+  .sl .lit { color: #1a0616; -webkit-text-stroke: 0.1em #12040f; paint-order: stroke fill; text-shadow: 0 0 0.1em #ffd9a0, 0 0 0.3em #ff8a3d, 0 0 0.75em #ff2f8a; }
+  .sl .face { position: absolute; inset: -0.2em -0.3em; padding: 0.2em 0.3em; background: linear-gradient(180deg, #fffbe6 26%, #ffe27a 44%, #ff9a3d 57%, #ff3d8b 74%) text; color: transparent; }
+  .sl .on { position: absolute; top: 50%; left: 50%; width: 1.5em; height: 0.8em; margin: -0.4em 0 0 -0.75em; transform: translateX(calc(var(--way) * 3.1em)) scaleX(var(--way)); display: flex; justify-content: space-between; }
+  .sl .on i { width: 0.5em; background: #ffe9b0; clip-path: polygon(0 0, 45% 0, 100% 50%, 45% 100%, 0 100%, 55% 50%); filter: drop-shadow(0 0 0.1em #ff8a3d); animation: sl-on 0.82s linear both; }
+  .sl .on i:nth-child(2) { animation-duration: 0.9s; } .sl .on i:nth-child(3) { animation-duration: 0.98s; }
+  @keyframes sl-in { 0% { opacity: 0; transform: translateX(calc(var(--way) * -2.4em)) skewX(calc(var(--way) * -22deg)); } 14% { opacity: 1; transform: translateX(calc(var(--way) * 0.18em)) skewX(calc(var(--way) * 5deg)); } 22% { transform: none; } 64% { opacity: 1; transform: translateX(calc(var(--way) * 0.12em)); } 100% { opacity: 0; transform: translateX(calc(var(--way) * 1.9em)) skewX(calc(var(--way) * -16deg)); } }
+  @keyframes sl-on { 0%, 12% { opacity: 0; transform: translateX(-0.5em); } 26% { opacity: 1; transform: none; } 44% { opacity: 0.35; } 58% { opacity: 1; } 100% { opacity: 0.6; transform: translateX(0.35em); } }
+  /* star power, for a weave driven whole: the word struck in gold with a star bursting behind it, held, and gone up out of the way */
+  .st { font: italic 900 clamp(34px, 8vmin, 124px)/0.92 var(--chrome); letter-spacing: 0.02em; text-align: center; white-space: nowrap; animation: st-in 1.5s linear both; }
+  .st .rays { position: absolute; left: 50%; top: 50%; width: 5.4em; height: 5.4em; margin: -2.7em 0 0 -2.7em; background: conic-gradient(from 0deg, transparent 0 4%, rgba(255, 206, 92, 0.85) 6%, transparent 9% 13%, rgba(255, 90, 150, 0.6) 15%, transparent 18% 25%, rgba(255, 206, 92, 0.85) 27%, transparent 30% 38%, rgba(255, 90, 150, 0.6) 40%, transparent 43% 50%, rgba(255, 206, 92, 0.85) 52%, transparent 55% 63%, rgba(255, 90, 150, 0.6) 65%, transparent 68% 75%, rgba(255, 206, 92, 0.85) 77%, transparent 80% 88%, rgba(255, 90, 150, 0.6) 90%, transparent 93%); mask: radial-gradient(closest-side, #000 12%, transparent 92%); animation: st-rays 1.5s ease-out both; }
+  .st .sign { position: absolute; left: 50%; top: 50%; width: 2.5em; height: 2.5em; margin: -1.4em 0 0 -1.25em; background: linear-gradient(180deg, #fff6cf, #ffc53d 55%, #ff7a2f); clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); opacity: 0.55; animation: st-sign 1.5s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+  .st .word { display: block; position: relative; }
+  .st .lit, .st .face { display: block; }
+  .st .lit { color: #1c0a02; -webkit-text-stroke: 0.1em #140602; paint-order: stroke fill; text-shadow: 0 0 0.08em #fff0b8, 0 0 0.26em #ffc53d, 0 0 0.7em #ff7a2f; }
+  .st .face { position: absolute; inset: -0.2em -0.3em; padding: 0.2em 0.3em; background: linear-gradient(180deg, #fffdf0 22%, #ffe27a 42%, #ffb12e 56%, #ff6a3d 78%) text; color: transparent; }
+  .st .two { display: block; position: relative; font-size: 0.42em; letter-spacing: 0.12em; margin-top: 0.3em; color: #fff3c4; text-shadow: 0 0 0.12em #1c0a02, 0 0 0.3em #1c0a02, 0 0 0.7em #ff9a3d; }
+  @keyframes st-in { 0% { opacity: 0; transform: scale(2.1) rotate(-5deg); } 8% { opacity: 1; transform: scale(0.94) rotate(-3deg); } 13% { transform: scale(1.05) rotate(-3deg); } 18% { transform: scale(1) rotate(-3deg); } 78% { opacity: 1; transform: scale(1.02) rotate(-3deg); } 100% { opacity: 0; transform: translateY(-0.7em) scale(1.06) rotate(-3deg); } }
+  @keyframes st-rays { 0% { opacity: 0; transform: scale(0.3) rotate(-20deg); } 12% { opacity: 1; transform: scale(1) rotate(0deg); } 100% { opacity: 0; transform: scale(1.25) rotate(50deg); } }
+  @keyframes st-sign { 0% { opacity: 0; transform: scale(0.2) rotate(-70deg); } 16% { opacity: 0.9; transform: scale(1.12) rotate(0deg); } 30%, 80% { opacity: 0.5; transform: scale(1); } 100% { opacity: 0; transform: scale(1.2); } }
+  @media (prefers-reduced-motion: reduce) { .st { animation-name: call-still; } .st .rays, .st .sign { animation: none; opacity: 0.4; } .rz, .cl, .sl { animation-name: call-still; } .sl .on i { animation: none; } .rz .up, .rz .down, .rz .lit, .cl i { animation: none; } .rz .hot, .rz .burst { display: none; } .rz .stroke { animation: none; transform: rotate(-4.2deg); opacity: 0.6; } }
+  @keyframes call-still { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+  body.game #gameflash { display: block; position: fixed; inset: 0; pointer-events: none; opacity: 0; box-shadow: inset 0 0 22vmin 6vmin #ff2040; }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="gameflash"></div>
+<div id="gamehud"></div>
+<div id="gamecall" aria-hidden="true"><div class="rz"><span class="burst"></span><span class="lit">RAZOR</span><span class="up">RAZOR</span><span class="down">RAZOR</span><span class="stroke"></span><span class="hot">RAZOR</span></div><div class="cl">CLOSE<i></i></div><div class="sl"><span class="word"><span class="lit">SLALOM</span><span class="face">SLALOM</span></span><span class="on"><i></i><i></i><i></i></span></div><div class="st"><span class="rays"></span><span class="sign"></span><span class="word"><span class="lit">STAR POWER</span><span class="face">STAR POWER</span></span><span class="two">EVERYTHING COUNTS DOUBLE</span></div></div>
+<div id="chrome">
+<div id="gamebar"></div>
+<div id="bar">
+  <span id="pages"></span>
+  <button id="play">play</button>
+  <label>song <select id="track"></select></label>
+  <label>seed <input id="seed" type="number" min="0" step="1" /></label>
+  <label>camera <select id="cam"></select></label>
+  <label><input id="mute" type="checkbox" /> mute</label>
+  <a id="gamelink" href="#" style="color:#8a8aff">play it as a game</a>
+  <span id="drivekeys" style="color:#6a6a76">space play, arrows 5 s, H hide, S capture</span>
+</div>
+<div id="seekrow"><input id="seek" type="range" min="0" max="1" step="0.0001" value="0" /></div>
+<div id="info">loading...</div>
+</div>
+<script type="module" src="/src/page-menu.ts"></script>
+<script type="module" src="/src/drive/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Refract drummer spike</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #07070a; color: #c8c8d0; font: 13px/1.4 system-ui, sans-serif; overflow: hidden; }
+  #view { display: block; width: 100vw; height: calc(100vh - 92px); }
+  #bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 8px 16px 2px; }
+  #seekrow { padding: 0 16px; }
+  #seek { width: 100%; }
+  #info { padding: 2px 16px 6px; font-variant-numeric: tabular-nums; color: #9a9aa6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #info b { color: #fff; font-weight: 600; }
+  button, select, input { font: inherit; }
+  input[type=number] { width: 5em; }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="bar">
+  <span id="pages"></span>
+  <button id="play">play</button>
+  <label>speed <select id="speed"><option value="1">1x</option><option value="0.5">0.5x</option><option value="0.25">0.25x</option></select></label>
+  <label>view <select id="cam">
+    <option value="three">three-quarter</option><option value="front">front</option><option value="side">side</option>
+    <option value="above">above</option><option value="stage">the show's distance</option><option value="free">free (drag)</option>
+  </select></label>
+  <label>motion <select id="motion"><option value="physics">physics</option><option value="plan">the plan (as before)</option></select></label>
+  <label><input id="flash" type="checkbox" /> flash the hits</label>
+  <label><input id="mute" type="checkbox" /> mute</label>
+  <label>offset ms <input id="offset" type="number" step="10" value="0" /></label>
+  <label>song <select id="track"></select></label>
+</div>
+<div id="seekrow"><input id="seek" type="range" min="0" max="1" step="0.0001" value="0" /></div>
+<div id="info">loading...</div>
+<script type="module" src="/src/page-menu.ts"></script>
+<script type="module" src="/src/drummer-page.ts"></script>
+</body>
+</html>

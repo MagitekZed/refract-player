@@ -1,0 +1,88 @@
+{
+  "schema": "rig-scene-0.1",
+  "name": "club",
+  "sheet": "one-heavy-club",
+  "notes": "A small room to prove the scene format places fixtures anywhere: a 15 m portal 6 m high, an LED triangle upstage in place of the wall, 20 heads in 6 clusters. Lasers stand on the apron floor (Vs rising upstage) and hang on the side walls at mid-height (beams across the room over the heads). The occluder rectangle (stage.wall) is the triangle's inscribed rectangle: beams through its corners pass behind the piece, which the composite hides by depth. Same units and axes as default.json.",
+  "stage": {
+    "floorY": 0,
+    "apronZ": 2,
+    "wall": { "z": -7, "halfWidth": 3, "bottom": 0.4, "top": 3.4 }
+  },
+  "pieces": [
+    { "type": "floor", "size": [40, 40], "centre": [0, 2] },
+    { "type": "lip", "width": 16, "z": 2 },
+    { "type": "led-triangle", "z": -7, "halfWidth": 6, "bottom": 0.4, "top": 6.4 },
+    { "type": "truss", "axis": "x", "length": 15, "at": [0, 6, 0] },
+    { "type": "truss", "axis": "y", "length": 6, "at": [-7.25, 3, 0] },
+    { "type": "truss", "axis": "y", "length": 6, "at": [7.25, 3, 0] },
+    { "type": "truss", "axis": "x", "length": 15, "at": [0, 6, -5] },
+    { "type": "truss", "axis": "x", "length": 17, "at": [0, 6.5, 8] },
+    { "type": "truss", "axis": "y", "length": 6.5, "at": [-8.25, 3.25, 8] },
+    { "type": "truss", "axis": "y", "length": 6.5, "at": [8.25, 3.25, 8] }
+  ],
+  "jobs": {
+    "at-stage": { "point": [0, 1.5, -3] },
+    "over-crowd": { "point": [0, 3, 16] },
+    "sky": { "direction": [0, 1, 0.25] },
+    "cross-room": { "direction": [1, 0, 0.2] },
+    "floor": { "direction": [0.25, -1, 0.35] }
+  },
+  "cameras": {
+    "wide": { "pos": [0, 3.2, 17], "look": [0, 3, -3], "fov": 50 },
+    "mid": { "pos": [0, 2.8, 13], "look": [0, 3, -3], "fov": 50 },
+    "low": { "pos": [0, 1.4, 14], "look": [0, 3.2, -4], "fov": 52 },
+    "crowd": { "pos": [1.5, 1.7, 8], "look": [-1, 5, -4], "fov": 68 }
+  },
+  "clusters": [
+    {
+      "name": "truss", "class": "spot", "mirror": "pairs+centre",
+      "note": "portal truss, hanging",
+      "frame": { "up": [0, -1, 0], "fwd": [0, 0, 1] },
+      "members": [{ "pos": [-5.5, 5.55, 0] }, { "pos": [-2.75, 5.55, 0] }, { "pos": [0, 5.55, 0] }],
+      "home": { "pan": 0, "tilt": 30, "zoom": 10 },
+      "jobs": ["at-stage", "over-crowd", "floor"]
+    },
+    {
+      "name": "floor", "class": "spot", "mirror": "pairs",
+      "note": "deck edge, standing",
+      "frame": { "up": [0, 1, 0], "fwd": [0, 0, 1] },
+      "members": [{ "pos": [-5, 0.35, 1] }, { "pos": [-2.5, 0.35, 1] }],
+      "home": { "pan": 0, "tilt": 20, "zoom": 10 },
+      "jobs": ["sky", "over-crowd"]
+    },
+    {
+      "name": "back", "class": "spot", "mirror": "pairs+centre",
+      "note": "upstage truss in front of the triangle, hanging: beams over the heads toward the room",
+      "frame": { "up": [0, -1, 0], "fwd": [0, 0, 1] },
+      "members": [{ "pos": [-5.5, 5.55, -5] }, { "pos": [-2.75, 5.55, -5] }, { "pos": [0, 5.55, -5] }],
+      "home": { "pan": 0, "tilt": 30, "zoom": 10 },
+      "jobs": ["at-stage", "sky", "over-crowd"]
+    },
+    {
+      "name": "wash", "class": "wash", "mirror": "pairs",
+      "note": "portal truss, hanging",
+      "frame": { "up": [0, -1, 0], "fwd": [0, 0, 1] },
+      "members": [{ "pos": [-4, 5.55, 0.7] }],
+      "home": { "pan": 0, "tilt": 25, "zoom": 50 },
+      "jobs": ["floor", "at-stage"]
+    },
+    {
+      "name": "laser-floor", "class": "laser", "mirror": "pairs",
+      "note": "apron floor, pan axis horizontal (upstage), beam straight up at tilt 90: Vs rising from the deck",
+      "frame": { "up": [0, 0, -1], "fwd": [0, 1, 0] },
+      "members": [{ "pos": [-4, 0.35, 0.3] }],
+      "home": { "pan": 0, "tilt": 90, "zoom": 0 },
+      "laser": { "beams": 7, "width": 0.06 },
+      "jobs": ["sky", "cross-room"]
+    },
+    {
+      "name": "laser-wall", "class": "laser", "mirror": "pairs",
+      "note": "side walls at mid-height, aimed across the room and a little upstage: beams over the heads crossing on the centre line",
+      "frame": { "up": [0, -1, 0], "fwd": [1, 0, -0.3] },
+      "members": [{ "pos": [-8, 3.5, 5] }],
+      "home": { "pan": 0, "tilt": 80, "zoom": 0 },
+      "laser": { "beams": 9, "width": 0.05 },
+      "jobs": ["cross-room", "over-crowd"]
+    }
+  ]
+}

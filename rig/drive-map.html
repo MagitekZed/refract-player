@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Refract city map</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #06060a; color: #c8c8d0; font: 13px/1.4 system-ui, sans-serif; overflow: hidden; }
+  #view { display: block; width: 100vw; height: calc(100vh - 64px); cursor: grab; }
+  #view.drag { cursor: grabbing; }
+  body.bare #view { height: 100vh; }
+  body.bare #chrome { display: none; }
+  body.nolegend #legend { display: none; }
+  #bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 8px 16px 2px; }
+  #info { padding: 2px 16px 6px; font-variant-numeric: tabular-nums; color: #9a9aa6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #info b { color: #fff; font-weight: 600; }
+  #info .dim { color: #6a6a76; }
+  #legend { position: fixed; right: 12px; top: 12px; background: rgba(8, 8, 14, 0.82); border: 1px solid #22222c; border-radius: 6px; padding: 8px 10px; font-size: 12px; line-height: 1.5; pointer-events: none; }
+  #legend .sw { display: inline-block; width: 12px; height: 10px; margin-right: 6px; vertical-align: -1px; border-radius: 2px; }
+  #legend .ln { display: inline-block; width: 16px; height: 0; margin-right: 6px; vertical-align: 3px; border-top-style: solid; }
+  #legend h4 { margin: 4px 0 2px; font-size: 11px; font-weight: 600; color: #8a8a96; text-transform: uppercase; letter-spacing: 0.04em; }
+  #pick { position: fixed; left: 12px; bottom: 76px; background: rgba(8, 8, 14, 0.86); border: 1px solid #22222c; border-radius: 6px; padding: 6px 9px; font-size: 12px; display: none; max-width: 360px; pointer-events: none; }
+  button, input, select { font: inherit; }
+  input[type=number] { width: 7em; }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="legend"></div>
+<div id="pick"></div>
+<div id="chrome">
+<div id="bar">
+  <span id="pages"></span>
+  <select id="track"></select>
+  <label>seed <input id="seed" type="number" min="0" step="1" /></label>
+  <label>reach <select id="reach"><option value="800">800 m</option><option value="450">450 m</option></select></label>
+  <label><input id="lots" type="checkbox" checked /> lots</label>
+  <span style="color:#6a6a76">drag to pan, wheel to zoom, F fit, L lots, K limits, D drawn streets, click a block, S capture, H hide</span>
+</div>
+<div id="info">loading...</div>
+</div>
+<script type="module" src="/src/page-menu.ts"></script>
+<script type="module" src="/src/drive/drive-map.ts"></script>
+</body>
+</html>

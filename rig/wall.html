@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Refract wall preview</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #0b0b0e; color: #c8c8d0; font: 13px/1.4 system-ui, sans-serif; }
+  #wall { display: block; margin: 24px auto 12px; image-rendering: pixelated; background: #000; box-shadow: 0 0 0 1px #222; max-width: calc(100vw - 32px); }
+  #bar { display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap; padding: 0 16px; }
+  #seek { width: min(900px, 90vw); }
+  #info { text-align: center; padding: 8px 16px; font-variant-numeric: tabular-nums; }
+  #info b { color: #fff; }
+  input[type=number] { width: 5em; }
+</style>
+</head>
+<body>
+<canvas id="wall"></canvas>
+<div id="bar">
+  <span id="pages"></span>
+  <button id="play">play</button>
+  <label>bar <input id="barNo" type="number" min="0" step="1" /></label>
+  <label><input id="audio" type="checkbox" /> audio</label>
+  <label><input id="raw" type="checkbox" checked /> the frame as drawn (untick: at the wall's intensity)</label>
+</div>
+<div id="bar"><input id="seek" type="range" min="0" max="1" step="0.0001" value="0" /></div>
+<div id="info">loading...</div>
+<script type="module" src="/src/page-menu.ts"></script>
+<script type="module" src="/src/wall-preview.ts"></script>
+</body>
+</html>

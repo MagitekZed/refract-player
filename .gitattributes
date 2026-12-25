@@ -1,0 +1,15 @@
+# Normalise line endings in the repo to LF. Shell and Python scripts break on
+# CRLF, and Windows checkouts with core.autocrlf=true would otherwise rewrite
+# them silently (a real v1 failure mode).
+* text=auto eol=lf
+# (the Windows command shell misreads a script with LF endings)
+*.cmd text eol=crlf
+*.png binary
+*.jpg binary
+*.flac binary
+*.wav binary
+*.mp3 binary
+*.onnx binary
+*.pt binary
+*.bin binary
+*.glb binary

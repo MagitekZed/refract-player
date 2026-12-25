@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Refract palettes</title>
+<style>
+  :root { color-scheme: dark; --bg: #0b0b0e; --card: #141418; --line: #26262d; --text: #c8c8d0; --dim: #7c7c88; --hi: #ffffff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 13px/1.4 system-ui, sans-serif; }
+  header { padding: 16px 16px 8px; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+  header h1 { margin: 0; font-size: 16px; font-weight: 600; color: var(--hi); }
+  header label { color: var(--dim); }
+  select, input { background: #1b1b21; color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 3px 6px; font: inherit; }
+  input[type=number] { width: 6em; }
+  #about { padding: 0 16px 8px; color: var(--dim); max-width: 1100px; }
+  #about b { color: var(--text); font-weight: 600; }
+  #tilt { padding: 4px 16px 12px; }
+  #tilt canvas { display: block; width: min(720px, 100%); height: 64px; border-radius: 4px; background: #000; }
+  #tilt .legend { color: var(--dim); margin-top: 4px; }
+  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; padding: 0 16px 24px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .card.own { border-color: #5a5a70; }
+  .head { display: flex; justify-content: space-between; gap: 6px; align-items: baseline; }
+  .seed { color: var(--hi); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .seed small { color: var(--dim); font-weight: 400; }
+  .watch { color: #9ec5ff; text-decoration: none; white-space: nowrap; }
+  .watch:hover { text-decoration: underline; }
+  .what { color: var(--dim); }
+  .what b { color: var(--text); font-weight: 500; }
+  .inks { display: grid; grid-template-columns: repeat(5, 1fr) 0.8fr; gap: 3px; height: 54px; }
+  .ink { border-radius: 3px; position: relative; }
+  .ink span { position: absolute; left: 3px; bottom: 1px; font-size: 10px; color: rgba(0,0,0,0.55); }
+  .ink.night { margin-left: 4px; }
+  .ink.night span { color: rgba(255,255,255,0.6); }
+  .looks { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
+  .look { height: 22px; border-radius: 3px; overflow: hidden; display: flex; }
+  .look i { flex: 1; }
+  .look i:first-child { flex: 1.6; }
+  .row-label { color: var(--dim); font-size: 11px; }
+  #status { padding: 0 16px 8px; color: var(--dim); }
+  #status.err { color: #ff8a8a; }
+</style>
+</head>
+<body>
+<header>
+  <span id="pages"></span>
+  <h1>Generated-show palettes</h1>
+  <label>track <select id="track"></select></label>
+  <label>seeds from <input id="from" type="number" min="1" step="1" value="1" /></label>
+  <label>count <input id="n" type="number" min="1" max="240" step="1" value="48" /></label>
+</header>
+<div id="about">Each card is the palette a generated show draws for one seed: <b>five inks</b> (key first; F full colour, T pale
+tint, W white with a cast) and the <b>night</b> colour, then the <b>pairs</b> eight of the library's looks wear (the wide half
+the primary). The first card is the track's own seed. The strip shows where the song's tags lean the key hue; the rest of the
+wheel stays possible. "watch" opens that seed's show on the rig.</div>
+<div id="tilt"><canvas id="odds" width="720" height="64"></canvas><div class="legend" id="legend"></div></div>
+<div id="status">loading...</div>
+<div id="grid"></div>
+<script type="module" src="/src/page-menu.ts"></script>
+<script type="module" src="/src/palette-swatches.ts"></script>
+</body>
+</html>

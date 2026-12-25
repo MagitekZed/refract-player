@@ -1,0 +1,17 @@
+{
+  "name": "refract-planner",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Refract planner v0: a pure function (song map, seed) -> cue sheet. Pulse layer from the kit, structure layer from sections and phrases, taste rules as gates.",
+  "scripts": {
+    "test": "node --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "plan": "node src/cli.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "tsx": "^4.19.0",
+    "typescript": "^5.9.0"
+  }
+}

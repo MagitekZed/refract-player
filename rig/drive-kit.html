@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Refract building kit</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #000; color: #c8c8d0; font: 13px/1.4 system-ui, sans-serif; overflow: hidden; }
+  #view { display: block; width: 100vw; height: calc(100vh - 64px); }
+  body.bare #view { height: 100vh; }
+  body.bare #chrome, body.bare #labels { display: none; }
+  #bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 8px 16px 2px; }
+  #info { padding: 2px 16px 6px; font-variant-numeric: tabular-nums; color: #9a9aa6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #info b { color: #fff; font-weight: 600; }
+  #info .dim { color: #6a6a76; }
+  button, select, input { font: inherit; }
+  input[type=number] { width: 7em; }
+  #labels { position: fixed; inset: 0 0 64px 0; pointer-events: none; overflow: hidden; }
+  #labels div { position: absolute; transform: translate(-50%, -100%); padding: 1px 6px; border-radius: 4px; background: rgba(10, 10, 16, 0.72); color: #d8d8e4; font-size: 11px; white-space: nowrap; pointer-events: auto; cursor: pointer; }
+  #labels div.on { background: rgba(120, 60, 160, 0.85); color: #fff; }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="labels"></div>
+<div id="chrome">
+<div id="bar">
+  <span id="pages"></span>
+  <label>style <select id="style"><option value="mixed">mixed</option><option value="glass">glass</option><option value="deco">Art Deco</option><option value="mega">megablock</option><option value="brut">brutalist</option><option value="flats">mid-rise flats</option><option value="strip">neon strip</option><option value="ind">industrial</option><option value="retro">retro-futurist</option></select></label>
+  <label>seed <input id="seed" type="number" min="0" step="1" /></label>
+  <button id="again">new seed</button>
+  <label>camera <select id="cam"><option value="orbit">orbit</option><option value="drive">drive by</option><option value="high">high pass</option></select></label>
+  <label>speed <input id="speed" type="range" min="60" max="220" step="10" value="140" /> <span id="speedv">140</span> km/h</label>
+  <label><input id="showLabels" type="checkbox" checked /> labels</label>
+  <span style="color:#6a6a76">drag to orbit, [ ] next building, C camera, L labels, H hide, S capture</span>
+</div>
+<div id="info">loading...</div>
+</div>
+<script type="module" src="/src/page-menu.ts"></script>
+<script type="module" src="/src/drive/kit-gallery.ts"></script>
+</body>
+</html>

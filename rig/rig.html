@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Refract rig (Three.js / WebGPU)</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #000; color: #cfcfcf; font: 12px/1.4 ui-monospace, Consolas, monospace; overflow: hidden; }
+      #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+      canvas { display: block; max-width: 100%; max-height: 100%; aspect-ratio: 16 / 9; }
+      #overlay { position: fixed; top: 8px; left: 8px; background: rgba(0,0,0,0.6); padding: 6px 8px; white-space: pre; pointer-events: none; z-index: 2; }
+      #panel { position: fixed; top: 8px; right: 8px; background: rgba(0,0,0,0.65); padding: 8px 10px; z-index: 2; width: 250px; }
+      #panel label { display: grid; grid-template-columns: 74px 1fr 44px; gap: 6px; align-items: center; margin: 2px 0; }
+      #panel input[type=range] { width: 100%; }
+      #panel select, #panel button, #transport button, #transport select { font: inherit; background: #1a1a1a; color: #ddd; border: 1px solid #444; padding: 2px 6px; }
+      #panel .row { display: flex; gap: 6px; margin: 4px 0; flex-wrap: wrap; }
+      #panel h3 { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: #fff; }
+      /* the pages menu (src/page-menu.ts) beside the panel's heading; its button is styled by the menu, not the panel */
+      #panel .row.head { justify-content: space-between; align-items: baseline; flex-wrap: nowrap; margin-top: 0; }
+      #panel #pages > button { background: #1a1b21; border-color: #3a3c47; padding: 1px 8px; }
+      /* the bar's information on a line of its own over the controls, so the playback bar keeps its width whatever the
+         section's label says (the owner, 2026-11-10) */
+      #transport { position: fixed; bottom: 8px; left: 8px; right: 8px; background: rgba(0,0,0,0.6); padding: 6px 8px; z-index: 2; display: flex; flex-direction: column; gap: 4px; }
+      #transport .controls { display: flex; gap: 10px; align-items: center; }
+      #transport #barbeat { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.2em; }
+      #transport input[type=range] { flex: 1; min-width: 0; }
+      #transport #time { min-width: 5em; text-align: right; font-variant-numeric: tabular-nums; }
+      #transport select { max-width: 260px; }
+      #transport input[type=number] { width: 4.5em; font: inherit; background: #1a1a1a; color: #ddd; border: 1px solid #444; padding: 1px 4px; }
+      #fatal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: #000; color: #f88; padding: 40px; white-space: pre-wrap; z-index: 9; }
+      .hidden { display: none !important; }
+      /* under the player (`?embed=1`) with its debug mode on: the readouts and the dials inside the player's own chrome
+         (the insets it gives), the transport's controls gone (the player has the transport: the bar, beat and section
+         line stays) */
+      body.hosted #overlay { top: calc(var(--in-top, 0px) + 8px); left: calc(var(--in-left, 0px) + 8px); }
+      body.hosted #panel { top: calc(var(--in-top, 0px) + 8px); right: calc(var(--in-right, 0px) + 8px); }
+      body.hosted #transport { bottom: calc(var(--in-bottom, 0px) + 8px); left: calc(var(--in-left, 0px) + 8px); right: calc(var(--in-right, 0px) + 8px); }
+      body.hosted #transport .controls, body.hosted #hideui, body.hosted #keyhint { display: none; }
+      #hosthint { display: none; color: #888; margin-top: 4px; } body.hosted #hosthint { display: block; }
+    </style>
+  </head>
+  <body>
+    <div id="stage"><canvas id="rig"></canvas></div>
+    <div id="overlay">starting...</div>
+    <div id="panel">
+      <div class="row head"><h3>Spike A - froxel haze</h3><span id="pages"></span></div>
+      <div class="row">
+        <select id="mode">
+          <option value="froxel">froxel fog (compute)</option>
+          <option value="cones">additive cone meshes</option>
+          <option value="none">no volumetrics</option>
+        </select>
+        <select id="grid">
+          <option value="160x90x64">160x90x64</option>
+          <option value="240x135x96">240x135x96</option>
+          <option value="320x180x128">320x180x128</option>
+          <option value="480x270x160" selected>480x270x160</option>
+        </select>
+      </div>
+      <label>haze <input id="haze" type="range" min="0" max="0.15" step="0.005" /><span id="haze-v"></span></label>
+      <label>structure <input id="structure" type="range" min="0" max="2" step="0.05" /><span id="structure-v"></span></label>
+      <label>scale <input id="nscale" type="range" min="0" max="20" step="0.5" /><span id="nscale-v"></span></label>
+      <label>bloom <input id="bloom" type="range" min="0" max="2" step="0.05" /><span id="bloom-v"></span></label>
+      <label>exposure <input id="exposure" type="range" min="0.2" max="3" step="0.05" /><span id="exposure-v"></span></label>
+      <label>spot power <input id="power" type="range" min="0" max="2000" step="10" /><span id="power-v"></span></label>
+      <label>laser power <input id="laserpower" type="range" min="0" max="300" step="5" /><span id="laserpower-v"></span></label>
+      <label>phase g <input id="phaseg" type="range" min="0" max="0.8" step="0.05" /><span id="phaseg-v"></span></label>
+      <div class="row">
+        <button id="shot">screenshot (S)</button>
+        <button id="bench">bench 5 s (B)</button>
+        <button id="hideui">hide UI (H)</button>
+      </div>
+      <div class="row"><label><input id="laserfog" type="checkbox" checked /> lasers light the haze (L)</label></div>
+      <div class="row"><span id="audio-state"></span></div>
+      <div id="hosthint">1/2/3/4 camera presets (4 = crowd), 0 the show's own - S screenshot - B bench</div>
+      <div id="keyhint" style="color:#888;margin-top:4px">space play/pause - R restart - 1/2/3/4 camera presets (4 = crowd) - F cycle mode</div>
+    </div>
+    <div id="transport">
+      <span id="barbeat">bar - beat -</span>
+      <div class="controls">
+      <select id="show" aria-label="show"><option>loading shows...</option></select>
+      <label style="display:none">seed <input id="seed" type="number" min="0" step="1" style="width:7.5em" aria-label="seed" /></label>
+      <button id="play">play</button>
+      <span id="time">0.000</span>
+      <input id="seek" type="range" min="0" max="1" step="0.001" value="0" />
+      <label><input id="loop" type="checkbox" checked /> loop bars <input id="loop-from" type="number" /> - <input id="loop-to" type="number" /></label>
+      <label><input id="audio" type="checkbox" /> audio</label>
+      </div>
+    </div>
+    <div id="fatal"></div>
+    <script type="module" src="/src/page-menu.ts"></script>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

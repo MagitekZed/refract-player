@@ -1,0 +1,69 @@
+[project]
+name = "refract-analysis"
+version = "1.0.0"
+description = "Refract analysis service: run the music models per layer, cache by content hash, write song maps (schema 1.0)."
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    # core numerics / audio io
+    "numpy>=2",
+    "scipy>=1.13",
+    "librosa>=0.10",
+    "soundfile>=0.12",
+    "pretty-midi>=0.2.10",
+    "pyloudnorm>=0.2",
+    # torch (CUDA build pinned via [tool.uv.sources] below)
+    "torch>=2.5",
+    "torchaudio>=2.5",
+    # separation: BS/Mel-RoFormer, htdemucs_ft, htdemucs_6s, MDX23C DrumSep
+    "audio-separator[gpu]>=0.48",
+    # beats + downbeats
+    "beat-this>=1.1",
+    # notes (gated HF weights; falls back to basic-pitch)
+    "muscriptor>=0.4",
+    "basic-pitch>=0.4",
+    "onnxruntime>=1.17",
+    # character embeddings
+    "muq>=0.1",
+    # structure: SongFormer remote code (loaded via transformers trust_remote_code) needs these
+    "transformers>=4.51,<5",
+    "x-transformers>=2.4,<3",
+    "ema-pytorch>=0.7",
+    "loguru",
+    "omegaconf>=2.3",
+    "einops>=0.8",
+    "safetensors>=0.4",
+    # drums -> kit pieces: PyTorch port of ADTOF (bundled weights)
+    "adtof-pytorch",
+    # utilities
+    "huggingface-hub>=0.25",
+    "tqdm",
+]
+
+[project.scripts]
+refract = "refract_analysis.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["refract_analysis"]
+
+[tool.uv]
+package = true
+# Resolve for this machine only (native Windows, x86_64); the CUDA index has no macOS wheels.
+environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'"]
+# basic-pitch pulls TensorFlow on Windows/py>=3.11; we run its ONNX model instead.
+override-dependencies = [
+    "tensorflow; sys_platform == 'never'",
+]
+
+[tool.uv.sources]
+adtof-pytorch = { git = "https://github.com/xavriley/ADTOF-pytorch" }
+torch = [{ index = "pytorch-cu128" }]
+torchaudio = [{ index = "pytorch-cu128" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
